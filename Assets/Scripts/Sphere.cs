@@ -13,6 +13,7 @@ public class Sphere : MonoBehaviour
     public float CoR = 0.8f;
     // TODO: Store previous position, velocity and collision distance
     // so Time of Impact (TOI) can be calculated between frames.
+
     void Update()
     {
         velocity += acceleration * Time.deltaTime;

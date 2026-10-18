@@ -43,7 +43,8 @@ public class BallBounce : MonoBehaviour, ICollidable
     }
 
     // TODO: Calculate sphere to sphere Time of Impact using the change
-    // in surface distance, then solve the velocities at the impact time.
+    // in surface distance, then solve the
+    // velocities at the impact time.
 
     public void ResolveSphereCollision(
         Sphere sphere1,
