@@ -10,10 +10,15 @@ public class PhysicsManager : MonoBehaviour
         new List<SurfacePhysics>();
 
 
+    // TODO: Initialise and populate this list "ICollidable<> allObjects" with collidable objects,
+    // then use it to coordinate collision detection and resolution.
     List<ICollidable> allObjects;
 
     void Update()
     {
+        // TODO: Coordinate TOI calculations so collisions are resolved
+        // at the correct time within each frame.
+
         // Sphere-plane collisions
         foreach (BallBounce ball in balls)
         {

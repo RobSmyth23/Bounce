@@ -6,7 +6,8 @@ public class BallBounce : MonoBehaviour, ICollidable
     {
         // Called by PhysicsManager
     }
-
+    // TODO: Calculate plane Time of Impact using the previous and
+    // current distances, then find the bounce at impact.
     public void ResolvePlaneCollision(
         Sphere sphere,
         SurfacePhysics plane)
@@ -40,6 +41,9 @@ public class BallBounce : MonoBehaviour, ICollidable
                 normal * distance;
         }
     }
+
+    // TODO: Calculate sphere to sphere Time of Impact using the change
+    // in surface distance, then solve the velocities at the impact time.
 
     public void ResolveSphereCollision(
         Sphere sphere1,
