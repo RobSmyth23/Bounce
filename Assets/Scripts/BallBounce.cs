@@ -2,9 +2,46 @@ using UnityEngine;
 
 public class BallBounce : MonoBehaviour, ICollidable
 {
-    public void CheckCollisions()
+    public void ResolveCollision(ICollidable other)
     {
-        // Called by PhysicsManager
+        // Generic resolver: handle plane or another ball
+        Sphere mySphere = GetComponent<Sphere>();
+
+        if (other is SurfacePhysics plane)
+        {
+            ResolvePlaneCollision(mySphere, plane);
+            return;
+        }
+
+        BallBounce otherBall = other as BallBounce;
+        if (otherBall != null)
+        {
+            Sphere otherSphere = otherBall.GetComponent<Sphere>();
+            ResolveSphereCollision(mySphere, otherSphere);
+            return;
+        }
+
+        // If other is a raw Sphere component, handle that too
+        Sphere otherSph = other as Sphere;
+        if (otherSph != null)
+        {
+            ResolveSphereCollision(mySphere, otherSph);
+            return;
+        }
+    }
+
+    public bool isColliding(ICollidable other)
+    {
+        BallBounce otherBall = other as BallBounce;
+        if (otherBall == null)
+            return false;
+
+        Sphere s1 = GetComponent<Sphere>();
+        Sphere s2 = otherBall.GetComponent<Sphere>();
+
+        float distance = Vector3.Distance(s1.transform.position, s2.transform.position);
+
+        return distance < (s1.radius + s2.radius);
     }
     // TODO: Calculate plane Time of Impact using the previous and
     // current distances, then find the bounce at impact.

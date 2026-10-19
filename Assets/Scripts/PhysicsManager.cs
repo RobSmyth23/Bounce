@@ -1,5 +1,6 @@
-using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
 public class PhysicsManager : MonoBehaviour
 {
@@ -14,44 +15,40 @@ public class PhysicsManager : MonoBehaviour
     // then use it to coordinate collision detection and resolution.
     List<ICollidable> allObjects;
 
-    void Update()
+    void Start()
     {
-        // TODO: Coordinate TOI calculations so collisions are resolved
-        // at the correct time within each frame.
+        var allObjectsOne = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+        allObjects = allObjectsOne.OfType<ICollidable>().ToList();
 
 
-        // Sphere-plane collisions
-        foreach (BallBounce ball in balls)
-        {
-            Sphere sphere =
-                ball.GetComponent<Sphere>();
+        // Populate a list of collidable objects so generic collision
+        // queries can be performed. For now this contains the balls
+        // (sphere-sphere collisions). If you add other collidable
+        // types later, include them here as well.
 
-            foreach (SurfacePhysics plane in planes)
-            {
-                ball.ResolvePlaneCollision(
-                    sphere,
-                    plane);
-            }
-        }
+    }
 
+    void Update()
+    { 
+        
         // Sphere-sphere collisions
-        for (int i = 0; i < balls.Count; i++)
+        for (int i = 0; i < balls.Count - 1; i++)
         {
             for (int j = i + 1; j < balls.Count; j++)
             {
-                if( allObjects[i].isColliding(allObjects[j]))
+                if (allObjects[i].isColliding(allObjects[j]))
                 {
-                    allObjects[i].resolveCollision with allObjects[j]
-                Sphere sphere1 =
-                    balls[i].GetComponent<Sphere>();
+                  allObjects[i].ResolveCollision(allObjects[j]);
+                    //Sphere sphere1 =
+                    //    balls[i].GetComponent<Sphere>();
 
-                Sphere sphere2 =
-                    balls[j].GetComponent<Sphere>();
+                    //Sphere sphere2 =
+                    //    balls[j].GetComponent<Sphere>();
 
-                balls[i].ResolveSphereCollision(
-                    sphere1,
-                    sphere2);
+                    //balls[i].ResolveSphereCollision(
+                    //    sphere1,
+                    //    sphere2);
+                }
             }
         }
-    }
-}
+    } }

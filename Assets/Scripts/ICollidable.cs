@@ -7,5 +7,5 @@ using UnityEngine;
 public interface ICollidable
 {
     bool isColliding(ICollidable other);
-    void CheckCollisions();
+    void ResolveCollision(ICollidable other);
 }
