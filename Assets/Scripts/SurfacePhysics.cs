@@ -13,15 +13,24 @@ public class SurfacePhysics : MonoBehaviour, ICollidable
 
     public void ResolveCollision(ICollidable other)
     {
-        if (other is Sphere)
+     
+        if(other is Sphere sphere)
         {
-            Sphere s = (Sphere)other;
-            float d0 = Physics.Parallel(transform.position - s.oldPosition, Normal).magnitude - s.radius;
-            float d1 = Physics.Parallel(transform.position - s.transform.position, Normal).magnitude - s.radius;
-        }
-        //calculations for time of impact
-        //https://github.com/Robert-Sheehy/Games-Middleware/blob/main/Time%20Of%20Impact%201.md
+            Vector3 normal = Normal;
+            Vector3 sphereToPlane = sphere.transform.position - transform.position;
+            float distance = Vector3.Dot(sphereToPlane, normal) - sphere.radius;
 
+            if (distance < 0f)
+            {
+                Vector3 vParallel = Vector3.Project(sphere.velocity, normal);
+
+                Vector3 vPerpendicular = sphere.velocity - vParallel;
+
+                sphere.velocity = vPerpendicular - sphere.CoR * vParallel;
+
+                sphere.transform.position -= normal * distance;
+            }
+        }
     }
 
     public bool isColliding(ICollidable other)
@@ -36,7 +45,3 @@ public class SurfacePhysics : MonoBehaviour, ICollidable
         return false;
     }
 }
-
-// TODO: Use this plane normal and plane position when calculating
-// the sphere's signed distance and Time of Impact.
-
