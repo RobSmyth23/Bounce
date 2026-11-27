@@ -5,9 +5,13 @@ public class ElfMovement : MonoBehaviour
 {
     [SerializeField] private float walkSpeed = 3f;
     [SerializeField] private float turnSpeed = 2f;
+    [SerializeField] private float runMultiplier = 2f;
+    [SerializeField] private float jumpHeight = 5f;
+    [SerializeField] private float gravity = -9.81f;
 
     private CharacterController controller;
     private Animator animator;
+    private float verticalVelocity;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -34,7 +38,7 @@ public class ElfMovement : MonoBehaviour
         // Backward
         if (Input.GetKey(KeyCode.S))
         {
-            moveDirection += transform.forward;
+            moveDirection -= transform.forward;
             vertical = -1f;
         }
 
@@ -51,16 +55,47 @@ public class ElfMovement : MonoBehaviour
             moveDirection += transform.right;
             horizontal = 1f;
         }
-
+        bool isRunning = Input.GetKey(KeyCode.LeftShift);
         moveDirection.Normalize();
+
+        float currentSpeed = walkSpeed;
+
+        if (isRunning)
+        {
+            currentSpeed *= runMultiplier;
+
+            horizontal *= 2f;
+            vertical *= 2f;
+        }
 
         controller.Move(
             moveDirection *
-            walkSpeed *
+            currentSpeed *
             Time.deltaTime);
 
         animator.SetFloat("Horizontal", horizontal);
         animator.SetFloat("Vertical", vertical);
+        animator.SetBool("WaitingToCatch", Input.GetKey(KeyCode.F));
+        // Jumping
+        if (controller.isGrounded)
+        {
+            if (verticalVelocity < 0f)
+            {
+                verticalVelocity = -2f;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                verticalVelocity = jumpHeight;
+            }
+        }
+
+        verticalVelocity += gravity * Time.deltaTime;
+
+        controller.Move(
+            Vector3.up *
+            verticalVelocity *
+            Time.deltaTime);
 
         if (moveDirection != Vector3.zero)
         {
@@ -73,5 +108,6 @@ public class ElfMovement : MonoBehaviour
                     targetRotation,
                     turnSpeed * Time.deltaTime);
         }
+
     }
 }

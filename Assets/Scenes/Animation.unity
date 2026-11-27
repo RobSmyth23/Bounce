@@ -357,6 +357,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ElfMovement
   walkSpeed: 3
   turnSpeed: 2
+  runMultiplier: 2
+  jumpHeight: 5
+  gravity: -9.81
 --- !u!143 &1663287266
 CharacterController:
   m_ObjectHideFlags: 0
