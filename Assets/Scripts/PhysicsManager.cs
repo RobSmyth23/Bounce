@@ -16,17 +16,45 @@ public class PhysicsManager : MonoBehaviour
 
     }
 
-    void Update()
+    void LateUpdate()
     {
+        float frameTime = Time.deltaTime;
+
         for (int i = 0; i < allObjects.Count - 1; i++)
         {
+            if (allObjects[i] is Sphere sphereI &&
+                (sphereI.isHeld || sphereI.isStatic))
+                continue;
+
             for (int j = i + 1; j < allObjects.Count; j++)
             {
-                if (allObjects[i].isColliding(allObjects[j]))
+                if (allObjects[j] is Sphere sphereJ &&
+                    (sphereJ.isHeld || sphereJ.isStatic))
+                    continue;
+
+                // Sphere against sphere.
+                if (allObjects[i] is Sphere firstSphere &&
+                    allObjects[j] is Sphere secondSphere)
                 {
-                    allObjects[i].ResolveCollision(allObjects[j]);
-                    allObjects[j].ResolveCollision(allObjects[i]);
+                    firstSphere.ResolveSphereCollisionTOI(
+                        secondSphere,
+                        frameTime
+                    );
+                }
+                // Sphere against plane.
+                else if (allObjects[i] is Sphere sphere &&
+                         allObjects[j] is SurfacePhysics plane)
+                {
+                    if (sphere.isColliding(plane))
+                        plane.ResolveCollision(sphere);
+                }
+                else if (allObjects[i] is SurfacePhysics plane2 &&
+                         allObjects[j] is Sphere sphere2)
+                {
+                    if (sphere2.isColliding(plane2))
+                        plane2.ResolveCollision(sphere2);
                 }
             }
         }
-    } }
+    }
+}

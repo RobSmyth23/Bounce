@@ -5,6 +5,7 @@ public class Sphere : MonoBehaviour, ICollidable
     public float mass = 1f;
     public float radius = 0.5f;
     public bool isStatic = false;
+    public bool isHeld = false;
     public Vector3 velocity;
 
     public Vector3 acceleration =
@@ -25,7 +26,7 @@ public class Sphere : MonoBehaviour, ICollidable
 
     void Update()
     {
-        if (isStatic)
+        if (isStatic || isHeld)
             return;
 
         oldVelocity = velocity;
@@ -78,6 +79,80 @@ public class Sphere : MonoBehaviour, ICollidable
         {
             ResolvePlaneCollision(this, other as SurfacePhysics);
         }
+    }
+    public void ResolveSphereCollisionTOI(
+    Sphere other,
+    float frameTime)
+    {
+        if (other == null || frameTime <= 0f)
+            return;
+
+        // Calculate separation at the beginning of the frame.
+        float d0 =
+            Vector3.Distance(oldPosition, other.oldPosition)
+            - (radius + other.radius);
+
+        // Calculate separation at the end of the frame.
+        float d1 =
+            Vector3.Distance(transform.position, other.transform.position)
+            - (radius + other.radius);
+
+        // Only process a new collision crossing.
+        if (d0 <= 0f || d1 > 0f)
+            return;
+
+        // Calculate the rate at which the gap is closing.
+        float dropSpeed = (d1 - d0) / frameTime;
+
+        if (dropSpeed >= 0f)
+            return;
+
+        // Calculate Time of Impact.
+        float impactTime = -d0 / dropSpeed;
+
+        if (impactTime < 0f || impactTime > frameTime)
+            return;
+
+        // Calculate both spheres' velocities at impact.
+        Vector3 velocity1AtImpact =
+            oldVelocity + acceleration * impactTime;
+
+        Vector3 velocity2AtImpact =
+            other.oldVelocity +
+            other.acceleration * impactTime;
+
+        // Calculate both spheres' positions at impact.
+        Vector3 position1AtImpact =
+            oldPosition + velocity1AtImpact * impactTime;
+
+        Vector3 position2AtImpact =
+            other.oldPosition + velocity2AtImpact * impactTime;
+
+        // Move both spheres to their impact positions.
+        transform.position = position1AtImpact;
+        other.transform.position = position2AtImpact;
+
+        // Set their impact velocities.
+        velocity = velocity1AtImpact;
+        other.velocity = velocity2AtImpact;
+
+        // Resolve the collision using the existing
+        // conservation-of-momentum calculations.
+        ResolveSphereCollision(this, other);
+
+        // Calculate the time remaining in this frame.
+        float remainingTime = frameTime - impactTime;
+
+        // Fast-forward sphere 1.
+        velocity += acceleration * remainingTime;
+        transform.position += velocity * remainingTime;
+
+        // Fast-forward sphere 2.
+        other.velocity +=
+            other.acceleration * remainingTime;
+
+        other.transform.position +=
+            other.velocity * remainingTime;
     }
     public void ResolveSphereCollision(
         Sphere sphere1,
