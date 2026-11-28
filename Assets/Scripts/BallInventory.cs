@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class BallInventory : MonoBehaviour
@@ -16,13 +15,35 @@ public class BallInventory : MonoBehaviour
     [Header("Catching")]
     [SerializeField] private float catchRange = 1.5f;
     [SerializeField] private float minimumCatchSpeed = 0.5f;
+    [SerializeField] private TwoBoneArmIK armIK;
 
+    [SerializeField] private Transform rightHandIKTarget;
+
+    private Vector3 originalIKPosition;
+    private Quaternion originalIKRotation;
     private Sphere heldBall;
     private Animator animator;
 
+    [Header("Ball Audio")]
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField] private AudioClip throwSound;
+
+    private AudioSource audioSource;
     private void Start()
     {
+        if (armIK == null)
+            armIK = GetComponent<TwoBoneArmIK>();
+
         animator = GetComponent<Animator>();
+
+        if (armIK == null)
+            armIK = GetComponent<TwoBoneArmIK>();
+
+        if (rightHandIKTarget != null)
+        {
+            originalIKPosition = rightHandIKTarget.localPosition;
+        }
+        audioSource = GetComponent<AudioSource>();
     }
 
     private void Update()
@@ -122,6 +143,10 @@ public class BallInventory : MonoBehaviour
     }
     public void ReleaseBall()
     {
+        // Release control of the arm so the throw animation can play.
+        if (armIK != null)
+            armIK.ikEnabled = false;
+
         if (heldBall == null)
             return;
 
@@ -148,9 +173,19 @@ public class BallInventory : MonoBehaviour
         ball.transform.localPosition = Vector3.zero;
         ball.transform.localRotation = Quaternion.identity;
 
-        animator.SetBool("HoldingBall", true);
-    }
+        if (audioSource != null && pickupSound != null)
+            audioSource.PlayOneShot(pickupSound);
 
+
+        animator.SetBool("HoldingBall", true);
+        if (armIK != null)
+            armIK.ikEnabled = true;
+    }
+    public void PlayThrowSound()
+    {
+        if (audioSource != null && throwSound != null)
+            audioSource.PlayOneShot(throwSound);
+    }
     private void ThrowBall()
     {
         animator.SetTrigger("Throw");
