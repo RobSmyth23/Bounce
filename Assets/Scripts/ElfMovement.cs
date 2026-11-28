@@ -97,7 +97,7 @@ public class ElfMovement : MonoBehaviour
             verticalVelocity *
             Time.deltaTime);
 
-        if (moveDirection != Vector3.zero)
+        if (moveDirection != Vector3.zero && vertical >= 0f)
         {
             Quaternion targetRotation =
                 Quaternion.LookRotation(moveDirection);
