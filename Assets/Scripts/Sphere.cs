@@ -1,11 +1,15 @@
 using UnityEngine;
-
-public class Sphere : MonoBehaviour, ICollidable
+using Unity.Netcode;
+public class Sphere : NetworkBehaviour, ICollidable
 {
     public float mass = 1f;
     public float radius = 0.5f;
     public bool isStatic = false;
-    public bool isHeld = false;
+    public NetworkVariable<bool> isHeld = new NetworkVariable<bool>(
+    false,
+    NetworkVariableReadPermission.Everyone,
+    NetworkVariableWritePermission.Server
+);
     public Vector3 velocity;
 
     public Vector3 acceleration =
@@ -26,7 +30,11 @@ public class Sphere : MonoBehaviour, ICollidable
 
     void Update()
     {
-        if (isStatic || isHeld)
+        if (IsSpawned && !IsServer)
+            return;
+
+
+        if (isStatic || isHeld.Value)
             return;
 
         oldVelocity = velocity;
