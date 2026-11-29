@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Unity.Netcode;
 
 public class ElfMovement : MonoBehaviour
 {
@@ -34,6 +35,11 @@ public class ElfMovement : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
+        if (TryGetComponent<NetworkObject>(out var networkObject) && networkObject.IsSpawned && !networkObject.IsOwner)
+        {
+            return;
+        }
+
         Vector3 moveDirection = Vector3.zero;
 
         float horizontal = 0f;

@@ -128,13 +128,19 @@ public class SurfacePhysics : MonoBehaviour, ICollidable
 
     public bool isColliding(ICollidable other)
     {
-        if (other is Sphere)
+        if (other is Sphere sphere)
         {
-            Sphere otherSphere = other as Sphere;
-            Vector3 planeToSphere = otherSphere.transform.position - transform.position;
-            Vector3 ParallelComp = Physics.Parallel(planeToSphere, Normal);
-            return ParallelComp.magnitude - otherSphere.radius < 0; //d
+            Vector3 normal = Normal.normalized;
+
+            Vector3 planeToSphere =
+                sphere.transform.position - transform.position;
+
+            float distance =
+                Vector3.Dot(planeToSphere, normal) - sphere.radius;
+
+            return distance < 0f;
         }
+
         return false;
     }
 }
