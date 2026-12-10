@@ -23,6 +23,7 @@ public class ElfMovement : MonoBehaviour
 
     [SerializeField] private float jumpBufferTime = 0.15f;
     [SerializeField] private float coyoteTime = 0.12f;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

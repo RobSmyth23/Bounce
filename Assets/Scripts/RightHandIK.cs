@@ -1,6 +1,9 @@
 
 using UnityEngine;
 
+// This script was developed with AI assistance from ChatGPT. The code used here was discussed and final changes were completed by me. Suggestions from
+// ChatGPT were reviewed and analysed before considering using the code/parts of the codes in the script.
+
 public class RightHandIK : MonoBehaviour
 {
     [Header("Right Hand IK")]

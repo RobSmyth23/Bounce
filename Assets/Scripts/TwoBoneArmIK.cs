@@ -1,6 +1,9 @@
 
 using UnityEngine;
 
+// This script was developed with AI assistance from ChatGPT. The code used here was discussed and final changes were completed by me. Suggestions from
+// ChatGPT were reviewed and analysed before considering using the code/parts of the codes in the script.
+
 public class TwoBoneArmIK : MonoBehaviour
 {
     [Header("Arm Bones")]
@@ -89,15 +92,13 @@ public class TwoBoneArmIK : MonoBehaviour
             upperArmLength * upperArmLength - along * along
         ));
 
-        // Establish a stable elbow bend direction relative
-        // to the character, regardless of the target direction.
+        // Establish a stable elbow bend direction relative to the character, regardless of the target direction.
         Vector3 bendDirection = Vector3.ProjectOnPlane(
             transform.right,
             direction
         );
 
-        // Fall back to the elbow hint if the directions are
-        // almost parallel.
+        // Fall back to the elbow hint if the directions are almost parallel.
         if (bendDirection.sqrMagnitude < 0.001f && elbowHint != null)
         {
             bendDirection = Vector3.ProjectOnPlane(

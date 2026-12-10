@@ -1,6 +1,10 @@
-
 using UnityEngine;
 using Unity.Netcode;
+
+// This script was developed with AI assistance from ChatGPT. The initial approach of having an inventory that records the player having a ball on them wiht
+// the ability to throw it and pick it up was discussed and refined through testing, with final changes and integration completed by me. Suggestions from
+// ChatGPT were reviewed and analysed before considering using the code/parts of the codes in the script.
+
 
 public class BallInventory : NetworkBehaviour
 {
