@@ -75,8 +75,8 @@ public class AIObserver : MonoBehaviour
 
         string image = Convert.ToBase64String(imageBytes);
 
-        string prompt = "You are an NPC in a game. Describe what you see in this screenshot. " +
-                        "Briefly describe the player, their appearance and what appears to be happening. " +
+        string prompt = "You are an NPC in a game. Describe what you see in this screenshot as if you were the NPC talking to the player. " +
+                        "Briefly describe the player, their appearance and what appears to be happening around them. " +
                         "Keep it natural and concise, using 1–2 sentences.";
 
         // Build the message for Ollama

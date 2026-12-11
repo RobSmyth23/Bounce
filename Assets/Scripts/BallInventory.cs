@@ -85,10 +85,10 @@ public class BallInventory : NetworkBehaviour
                 sphere.GetComponent<NetworkObject>();
 
             Debug.Log(
-                "PICKUP SCAN | Player: " + OwnerClientId +
-                " | Ball: " + sphere.name +
-                " | IsHeld: " + sphere.isHeld.Value +
-                " | Parent: " +
+                "PICKUP SCAN, Player: " + OwnerClientId +
+                ", Ball: " + sphere.name +
+                ", IsHeld: " + sphere.isHeld.Value +
+                ", Parent: " +
                 (sphere.transform.parent != null
                     ? sphere.transform.parent.name
                     : "None")
@@ -114,15 +114,15 @@ public class BallInventory : NetworkBehaviour
         if (closestBall != null)
         {
             Debug.Log(
-                "PICKUP REQUEST | Player: " + OwnerClientId +
-                " | Selected ball: " + closestBall.name
+                "PICKUP REQUEST: Player: " + OwnerClientId +
+                "...... Selected ball: " + closestBall.name
             );
 
             PickupBall(closestBall);
         }
         else
         {
-            Debug.Log("PICKUP SCAN | No available ball found.");
+            Debug.Log("PICKUP SCAN.... No available ball found.");
         }
     }
 
@@ -170,8 +170,8 @@ public class BallInventory : NetworkBehaviour
         if (closestBall != null)
         {
             Debug.Log(
-                "CATCH REQUEST | Player: " + OwnerClientId +
-                " | Selected ball: " + closestBall.name
+                "CATCH REQUEST .... Player: " + OwnerClientId +
+                "... Selected ball: " + closestBall.name
             );
 
             PickupBall(closestBall);
@@ -200,11 +200,28 @@ public class BallInventory : NetworkBehaviour
     private void PickupBallServerRpc(
     NetworkObjectReference ballReference)
     {
+        if (heldBall != null)
+        {
+            Debug.LogWarning(
+                "PICKUP REJECTED ... Player: " + OwnerClientId +
+                " ... Already holding a ball."
+            );
+
+            RejectPickupClientRpc(new ClientRpcParams
+            {
+                Send = new ClientRpcSendParams
+                {
+                    TargetClientIds = new ulong[] { OwnerClientId }
+                }
+            });
+            return;
+        }
+
         if (!ballReference.TryGet(out NetworkObject ballObject))
         {
             Debug.LogWarning(
-                "PICKUP REJECTED | Player: " + OwnerClientId +
-                " | Ball reference could not be found."
+                "PICKUP REJECTED ... Player: " + OwnerClientId +
+                " ... Ball reference could not be found."
             );
 
             RejectPickupClientRpc(new ClientRpcParams
@@ -220,11 +237,11 @@ public class BallInventory : NetworkBehaviour
         Sphere ball = ballObject.GetComponent<Sphere>();
 
         Debug.Log(
-            "SERVER PICKUP CHECK | Player: " + OwnerClientId +
-            " | Ball: " + ballObject.name +
-            " | IsHeld: " +
+            "SERVER PICKUP CHECK, Player: " + OwnerClientId +
+            ", Ball: " + ballObject.name +
+            ", IsHeld: " +
             (ball != null ? ball.isHeld.Value.ToString() : "No Sphere") +
-            " | Parent: " +
+            ", Parent: " +
             (ballObject.transform.parent != null
                 ? ballObject.transform.parent.name
                 : "None")
@@ -247,9 +264,9 @@ public class BallInventory : NetworkBehaviour
         if (ball == null || ball.isHeld.Value || ball.isStatic)
         {
             Debug.LogWarning(
-                "PICKUP REJECTED | Player: " + OwnerClientId +
-                " | Ball: " + ballObject.name +
-                " | Reason: Ball is missing, held or static."
+                "PICKUP REJECTED, Player: " + OwnerClientId +
+                " , Ball: " + ballObject.name +
+                " !!! Reason: Ball is missing, held or static."
             );
 
             RejectPickupClientRpc(new ClientRpcParams
@@ -265,9 +282,9 @@ public class BallInventory : NetworkBehaviour
         if (ballObject.transform.parent != null)
         {
             Debug.LogWarning(
-                "PICKUP REJECTED | Player: " + OwnerClientId +
-                " | Ball: " + ballObject.name +
-                " | Reason: Ball already has a parent."
+                "PICKUP REJECTED ... Player: " + OwnerClientId +
+                ".... Ball: " + ballObject.name +
+                ".. Reason: Ball already has a parent."
             );
 
             RejectPickupClientRpc(new ClientRpcParams
@@ -283,7 +300,7 @@ public class BallInventory : NetworkBehaviour
         if (!ballObject.TrySetParent(NetworkObject, false))
         {
             Debug.LogError(
-                "PICKUP FAILED | Could not parent ball to player."
+                "PICKUP FAILED .. Could not parent ball to player."
             );
 
             RejectPickupClientRpc(new ClientRpcParams
@@ -304,8 +321,8 @@ public class BallInventory : NetworkBehaviour
         ballObject.transform.rotation = ballHoldPoint.rotation;
 
         Debug.Log(
-            "PICKUP ACCEPTED | Player: " + OwnerClientId +
-            " | Ball: " + ballObject.name
+            "PICKUP ACCEPTED ... Player: " + OwnerClientId +
+            "... Ball: " + ballObject.name
         );
 
         ConfirmPickupClientRpc(ballReference);
@@ -317,7 +334,7 @@ public class BallInventory : NetworkBehaviour
     {
         if (!IsOwner)
             return;
-        Debug.Log("CONFIRM PICKUP RECEIVED | Player: " + OwnerClientId);
+        Debug.Log("CONFIRM PICKUP RECEIVED... Player: " + OwnerClientId);
 
         if (!ballReference.TryGet(out NetworkObject ballObject))
             return;
@@ -341,8 +358,8 @@ public class BallInventory : NetworkBehaviour
     ClientRpcParams clientRpcParams = default)
     {
         Debug.Log(
-            "REJECT CALLBACK | Player: " + OwnerClientId +
-            " | IsOwner: " + IsOwner
+            "REJECTED ... Player: " + OwnerClientId +
+            " .... IsOwner: " + IsOwner
         );
 
         if (!IsOwner)
@@ -432,16 +449,17 @@ public class BallInventory : NetworkBehaviour
         heldBall.transform.position = ballHoldPoint.position;
         heldBall.transform.rotation = ballHoldPoint.rotation;
     }
+
     [ServerRpc]
     private void RequestSpawnBallServerRpc()
     {
-        // Only allow one ball in the entire game.
-        Sphere[] existingBalls =
-            FindObjectsByType<Sphere>(FindObjectsSortMode.None);
-
-        if (existingBalls.Length > 0)
+        // Only allow this player to hold one ball at a time.
+        if (heldBall != null)
         {
-            Debug.Log("SPAWN REJECTED | A ball already exists.");
+            Debug.Log(
+                "SPAWN REJECTED ... Player " + OwnerClientId +
+                " is already holding a ball."
+            );
             return;
         }
 
@@ -451,28 +469,66 @@ public class BallInventory : NetworkBehaviour
             return;
         }
 
-        GameObject spawnPointObject =
-            GameObject.Find("BallSpawnPoint");
-
-        if (spawnPointObject == null)
+        if (ballHoldPoint == null)
         {
-            Debug.LogError("BallSpawnPoint could not be found.");
+            Debug.LogError("BallHoldPoint is not assigned.");
             return;
         }
 
-        Transform spawnPoint = spawnPointObject.transform;
-
         NetworkObject newBall = Instantiate(
             ballPrefab,
-            spawnPoint.position,
-            spawnPoint.rotation
+            ballHoldPoint.position,
+            ballHoldPoint.rotation
         );
 
+        Sphere newSphere = newBall.GetComponent<Sphere>();
+
+        if (newSphere == null)
+        {
+            Debug.LogError("Spawned ball does not have a Sphere component.");
+            Destroy(newBall.gameObject);
+            return;
+        }
+
+        // Assign colour according to the player who spawned the ball.
+        Color spawnColor =
+            OwnerClientId == NetworkManager.ServerClientId
+                ? Color.blue
+                : Color.green;
+
+        // Set colour before spawning so it is included
+        // in the initial network state.
+        newSphere.ballColor.Value = spawnColor;
+
         newBall.Spawn();
-        PhysicsManager physicsManager = FindFirstObjectByType<PhysicsManager>();
+
+        // Attach the ball to this player's network object.
+        if (!newBall.TrySetParent(NetworkObject, false))
+        {
+            Debug.LogError("Could not attach spawned ball to player.");
+            newBall.Despawn(true);
+            return;
+        }
+
+        newSphere.isHeld.Value = true;
+        newSphere.velocity = Vector3.zero;
+        heldBall = newSphere;
+
+        newBall.transform.position = ballHoldPoint.position;
+        newBall.transform.rotation = ballHoldPoint.rotation;
+
+        ConfirmPickupClientRpc(new NetworkObjectReference(newBall));
+
+        PhysicsManager physicsManager =
+            FindFirstObjectByType<PhysicsManager>();
 
         if (physicsManager != null)
             physicsManager.RefreshCollidables();
-        Debug.Log("BALL SPAWNED BY PLAYER: " + OwnerClientId);
+
+        Debug.Log(
+            "BALL SPAWNED, Player: " + OwnerClientId +
+            ", Colour: " + spawnColor
+        );
     }
+
 }

@@ -80,21 +80,22 @@ public class PhysicsManager : MonoBehaviour
                         frameTime
                     );
                 }
-                // Sphere against plane.
-                else if (allObjects[i] is Sphere sphere &&
-                         allObjects[j] is SurfacePhysics plane)
+                // Sphere against plane, regardless of list order.
+                else
                 {
-                    if (sphere.isColliding(plane))
+                    Sphere sphere =
+                        allObjects[i] as Sphere ??
+                        allObjects[j] as Sphere;
+
+                    SurfacePhysics plane =
+                        allObjects[i] as SurfacePhysics ??
+                        allObjects[j] as SurfacePhysics;
+
+                    if (sphere != null &&
+                        plane != null &&
+                        sphere.isColliding(plane))
                     {
                         plane.ResolveCollision(sphere);
-                    }
-                }
-                else if (allObjects[i] is SurfacePhysics plane2 &&
-                         allObjects[j] is Sphere sphere2)
-                {
-                    if (sphere2.isColliding(plane2))
-                    {
-                        plane2.ResolveCollision(sphere2);
                     }
                 }
             }
